@@ -186,7 +186,9 @@ async def test_async_execute_insert():
 @respx.mock
 async def test_async_parse_error():
     respx.post(f"{BASE}/query").mock(
-        return_value=Response(400, json={"error": "Parse: expected From, got Eof"})
+        return_value=Response(
+            400, json={"error": "parser: expected From, got Eof"}
+        )
     )
     async with TreeQL(BASE) as db:
         with pytest.raises(TreeQLSyntaxError):

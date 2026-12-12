@@ -78,9 +78,12 @@ def _bind_params(sql: str, params: Optional[list[Any]]) -> str:
 # ---------- Парсинг ошибок ----------
 
 def _raise_for_error(error_text: str) -> None:
-    """Разобрать `{"error": "..."}` в правильный класс исключения."""
-    # Формат: "Lex: ..." | "Parse: ..." | "Execution: ..." (см. SqlError в Rust)
-    if error_text.startswith("Lex:") or error_text.startswith("Parse:"):
+    """Разобрать `{"error": "..."}` в правильный класс исключения.
+
+    Сервер шлёт префиксы из Rust-`SqlError`: `lexer: ...`, `parser: ...`, `executor: ...`.
+    Лексер и парсер — синтаксис, исполнитель — выполнение.
+    """
+    if error_text.startswith("lexer:") or error_text.startswith("parser:"):
         raise TreeQLSyntaxError(error_text)
     raise TreeQLExecutionError(error_text)
 
